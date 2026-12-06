@@ -1,0 +1,23 @@
+import createMiddleware from "next-intl/middleware"
+import { NextResponse, type NextRequest } from "next/server"
+import { routing } from "./i18n/routing"
+
+const handleLocale = createMiddleware(routing)
+
+export default function proxy(request: NextRequest) {
+  const response = handleLocale(request)
+  const authRoute = request.nextUrl.pathname.match(/^\/(nl|en)\/(sign-in|sign-up)\/?$/)
+
+  // Keep auth files in app/(auth), while retaining translated URLs.
+  if (authRoute) {
+    const url = request.nextUrl.clone()
+    url.pathname = `/${authRoute[2]}`
+    return NextResponse.rewrite(url, { headers: response.headers })
+  }
+
+  return response
+}
+
+export const config = {
+  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+}
