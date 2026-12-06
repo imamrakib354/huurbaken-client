@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
-import { Link } from "@/i18n/navigation"
+import DemoNotice from "@/components/shared/DemoNotice"
 import { createProperty } from "@/lib/actions/properties"
 import { uploadImage } from "@/lib/actions/uploadImage"
 import type { PropertyFormData, PropertyType, RentalStatus } from "@/lib/types/property"
@@ -81,7 +81,8 @@ export default function PropertyForm({
       rentalStatus: String(formData.get("rentalStatus") ?? "") as RentalStatus,
       monthlyRentalIncome: monthlyRent ? Number(monthlyRent) : undefined,
       expectedPrice: expectedPrice ? Number(expectedPrice) : undefined,
-      description: String(formData.get("description") ?? "").trim() || undefined,
+      description: String(formData.get("description") ?? "").trim(),
+      address: String(formData.get("address") ?? "").trim() || undefined,
       ownerName: String(formData.get("ownerName") ?? "").trim(),
       ownerEmail: String(formData.get("ownerEmail") ?? "").trim(),
       ownerPhone: String(formData.get("ownerPhone") ?? "").trim() || undefined,
@@ -90,7 +91,7 @@ export default function PropertyForm({
 
     if (
       !property.title || !property.propertyType || !property.city ||
-      !property.ownerName || !property.ownerEmail ||
+      !property.ownerName || !property.ownerEmail || !property.description ||
       !property.rentalStatus || !property.privacyAcknowledged
     ) {
       toast.error(t("requiredError"))
@@ -137,7 +138,7 @@ export default function PropertyForm({
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">{t("requiredNote")}</p>
 
-      <form onSubmit={handleSubmit} aria-busy={isSubmitting} className="mt-8">
+      <form method="post" onSubmit={handleSubmit} aria-busy={isSubmitting} className="mt-8">
         <fieldset disabled={isSubmitting} className="space-y-8">
           <fieldset>
             <legend className="mb-5 flex w-full items-center gap-3">
@@ -148,7 +149,7 @@ export default function PropertyForm({
             <div className="grid gap-5 lg:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="property-title">{t("title")} <span className="text-destructive">*</span></Label>
-                <Input id="property-title" name="title" placeholder={t("titlePlaceholder")} maxLength={150} required className={inputClassName} />
+                <Input id="property-title" name="title" placeholder={t("titlePlaceholder")} maxLength={200} required className={inputClassName} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="property-type">{t("type")} <span className="text-destructive">*</span></Label>
@@ -157,15 +158,16 @@ export default function PropertyForm({
                   <NativeSelectOption value="apartment">{t("apartment")}</NativeSelectOption>
                   <NativeSelectOption value="house">{t("house")}</NativeSelectOption>
                   <NativeSelectOption value="residential_building">{t("building")}</NativeSelectOption>
+                  <NativeSelectOption value="portfolio">{t("portfolio")}</NativeSelectOption>
                 </NativeSelect>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="property-city">{t("city")} <span className="text-destructive">*</span></Label>
-                <Input id="property-city" name="city" placeholder={t("cityPlaceholder")} required className={inputClassName} />
+                <Input id="property-city" name="city" placeholder={t("cityPlaceholder")} maxLength={120} required className={inputClassName} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="property-postal-code">{t("postalCode")} <span className="text-destructive">*</span></Label>
-                <Input id="property-postal-code" name="postalCode" inputMode="numeric" pattern="[0-9]{5}" maxLength={5} title={t("postalHint")} placeholder="10115" required className={inputClassName} />
+                <Input id="property-postal-code" name="postalCode" maxLength={20} placeholder="10115" required className={inputClassName} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="property-size">{t("size")} <span className="text-destructive">*</span></Label>
@@ -174,6 +176,10 @@ export default function PropertyForm({
               <div className="space-y-2">
                 <Label htmlFor="property-units">{t("units")} <span className="text-destructive">*</span></Label>
                 <Input id="property-units" name="numberOfUnits" type="number" min={1} step={1} placeholder="6" required className={inputClassName} />
+              </div>
+              <div className="space-y-2 lg:col-span-2">
+                <Label htmlFor="property-address">{t("address")}</Label>
+                <Input id="property-address" name="address" maxLength={300} autoComplete="street-address" placeholder={t("addressPlaceholder")} className={inputClassName} />
               </div>
             </div>
           </fieldset>
@@ -204,8 +210,8 @@ export default function PropertyForm({
                   <Input id="expected-price" name="expectedPrice" type="number" min="0.01" step="0.01" placeholder="850000" className={inputClassName} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="property-description">{t("description")}</Label>
-                  <Textarea id="property-description" name="description" placeholder={t("descriptionPlaceholder")} maxLength={5000} className="min-h-36 resize-y border-border bg-[#FAFBF8] focus-visible:border-primary focus-visible:ring-primary/15" />
+                  <Label htmlFor="property-description">{t("description")} <span className="text-destructive">*</span></Label>
+                  <Textarea id="property-description" name="description" placeholder={t("descriptionPlaceholder")} required maxLength={10000} className="min-h-36 resize-y border-border bg-[#FAFBF8] focus-visible:border-primary focus-visible:ring-primary/15" />
                 </div>
               </div>
               <div className="space-y-3">
@@ -276,15 +282,15 @@ export default function PropertyForm({
             <div className="grid gap-5 lg:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="owner-name">{t("ownerName")} <span className="text-destructive">*</span></Label>
-                <Input id="owner-name" name="ownerName" autoComplete="name" defaultValue={user.name} required className={inputClassName} />
+                <Input id="owner-name" name="ownerName" autoComplete="name" defaultValue={user.name} maxLength={150} required className={inputClassName} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="owner-email">{t("email")} <span className="text-destructive">*</span></Label>
-                <Input id="owner-email" name="ownerEmail" type="email" autoComplete="email" defaultValue={user.email} required className={inputClassName} />
+                <Input id="owner-email" name="ownerEmail" type="email" autoComplete="email" defaultValue={user.email} maxLength={254} required className={inputClassName} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="owner-phone">{t("phone")}</Label>
-                <Input id="owner-phone" name="ownerPhone" type="tel" autoComplete="tel" placeholder="+49 30 1234567" className={inputClassName} />
+                <Input id="owner-phone" name="ownerPhone" type="tel" autoComplete="tel" placeholder="+49 30 1234567" maxLength={40} className={inputClassName} />
               </div>
             </div>
           </fieldset>
@@ -293,7 +299,7 @@ export default function PropertyForm({
             <input id="property-privacy" name="privacy" type="checkbox" required className="mt-1 size-4 shrink-0 accent-primary" />
             <label htmlFor="property-privacy" className="text-sm leading-6 text-muted-foreground">
               {t.rich("privacy", {
-                privacy: (chunks) => <Link href="/privacy-policy" className="text-primary underline underline-offset-4">{chunks}</Link>,
+                privacy: (chunks) => <DemoNotice type="privacy" className="text-primary underline underline-offset-4">{chunks}</DemoNotice>,
               })}
             </label>
           </div>

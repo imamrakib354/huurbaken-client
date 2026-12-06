@@ -36,7 +36,6 @@ export default function Navbar() {
   const links = [
     { href: "/", label: t("home") },
     { href: "/how-it-works", label: t("howItWorks") },
-    { href: "/about", label: t("about") },
   ]
 
   async function handleSignOut() {

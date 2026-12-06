@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Link, useRouter } from "@/i18n/navigation"
 import { authClient } from "@/lib/auth-client"
+import DemoNotice from "@/components/shared/DemoNotice"
 
 export default function SignUpPage() {
   const t = useTranslations("Auth")
@@ -82,7 +83,7 @@ export default function SignUpPage() {
         {t("signupDescription")}
       </p>
 
-      <form onSubmit={handleEmailSignUp} aria-busy={isSubmitting} className="mt-8">
+      <form method="post" onSubmit={handleEmailSignUp} aria-busy={isSubmitting} className="mt-8">
         <fieldset disabled={isSubmitting} className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="signup-name" className="text-sm font-medium">
@@ -168,8 +169,8 @@ export default function SignUpPage() {
             />
             <label htmlFor="signup-privacy" className="text-xs leading-6 text-muted-foreground">
               {t.rich("privacyAcknowledgment", {
-                privacy: (chunks) => <Link href="/privacy-policy" className="text-primary underline underline-offset-2">{chunks}</Link>,
-                legal: (chunks) => <Link href="/legal-notice" className="text-primary underline underline-offset-2">{chunks}</Link>,
+                privacy: (chunks) => <DemoNotice type="privacy" className="text-primary underline underline-offset-2">{chunks}</DemoNotice>,
+                legal: (chunks) => <DemoNotice type="legal" className="text-primary underline underline-offset-2">{chunks}</DemoNotice>,
               })}
             </label>
           </div>

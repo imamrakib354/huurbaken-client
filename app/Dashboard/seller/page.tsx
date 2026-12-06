@@ -5,13 +5,10 @@ import {
   Eye,
   House,
   MessageSquareText,
-  Pencil,
   Plus,
-  Trash2,
 } from "lucide-react"
 import { getFormatter, getTranslations } from "next-intl/server"
 
-import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -25,6 +22,7 @@ import { getMyProperties } from "@/lib/actions/properties"
 import { requireRole } from "@/lib/current-user"
 import type { IProperty, PropertyStatus } from "@/lib/types/property"
 import OverviewRefresh from "./_components/overview-refresh"
+import PropertyActions from "./_components/property-actions"
 
 const statusColors: Record<PropertyStatus, string> = {
   pending: "bg-amber-50 text-amber-800",
@@ -182,17 +180,7 @@ export default async function SellerDashboardPage() {
                       })}
                     </TableCell>
                     <TableCell>
-                      <div className="flex justify-end gap-2">
-                        <Button type="button" variant="ghost" size="icon-sm" title={t("viewDetails")} aria-label={t("viewDetails")} className="rounded-md bg-accent/30 text-primary hover:bg-accent/50">
-                          <Eye aria-hidden="true" />
-                        </Button>
-                        <Button type="button" variant="ghost" size="icon-sm" title={t("editProperty")} aria-label={t("editProperty")} disabled={property.status !== "pending"} className="rounded-md bg-background text-primary hover:bg-accent/30">
-                          <Pencil aria-hidden="true" />
-                        </Button>
-                        <Button type="button" variant="ghost" size="icon-sm" title={t("deleteProperty")} aria-label={t("deleteProperty")} disabled={property.status !== "pending"} className="rounded-md bg-red-50 text-red-600 hover:bg-red-100">
-                          <Trash2 aria-hidden="true" />
-                        </Button>
-                      </div>
+                      <PropertyActions property={property} />
                     </TableCell>
                   </TableRow>
                 ))}

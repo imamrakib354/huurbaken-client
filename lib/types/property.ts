@@ -1,4 +1,4 @@
-export type PropertyType = "apartment" | "house" | "residential_building"
+export type PropertyType = "apartment" | "house" | "residential_building" | "portfolio"
 
 export type RentalStatus = "fully_rented" | "partially_rented" | "vacant"
 
@@ -15,13 +15,14 @@ export interface PropertyFormData {
   propertyType: PropertyType
   city: string
   postalCode: string
+  address?: string
   propertySize: number
   numberOfUnits: number
   rentalStatus: RentalStatus
   monthlyRentalIncome?: number
   expectedPrice?: number
   image?: string
-  description?: string
+  description: string
   ownerName: string
   ownerEmail: string
   ownerPhone?: string
@@ -32,11 +33,15 @@ export interface IProperty extends PropertyFormData {
   _id: string
   sellerId: string | null
   status: PropertyStatus
-  offerPrice?: number
-  purchasePrice?: number
-  purchasedAt?: string
+  offerPrice: number | null
+  purchasePrice: number | null
+  purchasedAt: string | null
   publishOnHomepage: boolean
-  locale: "nl" | "en"
   createdAt: string
   updatedAt: string
 }
+
+export type IRecentProperty = Pick<
+  IProperty,
+  "_id" | "title" | "propertyType" | "city" | "propertySize" | "numberOfUnits" | "rentalStatus" | "image" | "purchasePrice" | "purchasedAt"
+>

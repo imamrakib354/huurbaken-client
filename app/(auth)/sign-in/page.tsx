@@ -64,7 +64,7 @@ export default function SignInPage() {
         {t("signinDescription")}
       </p>
 
-      <form onSubmit={handleEmailSignIn} aria-busy={isSubmitting} className="mt-8">
+      <form method="post" onSubmit={handleEmailSignIn} aria-busy={isSubmitting} className="mt-8">
         <fieldset disabled={isSubmitting} className="space-y-5">
           <div className="space-y-2">
             <Label htmlFor="signin-email" className="text-sm font-medium">

@@ -7,7 +7,7 @@ const handleLocale = createMiddleware(routing)
 export default function proxy(request: NextRequest) {
   const response = handleLocale(request)
   const pageRoute = request.nextUrl.pathname.match(
-    /^\/(?:nl|en)(\/sign-in|\/sign-up)?\/?$/
+    /^\/(?:nl|en)(\/sign-in|\/sign-up|\/how-it-works)?\/?$/
   )
   const dashboardRoute = request.nextUrl.pathname.match(
     /^\/(?:nl|en)(\/dashboard(?:\/.*)?)$/

@@ -75,7 +75,7 @@ export default async function Banner() {
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/sell-your-property"
+              href="/dashboard/seller/sell-property"
               className="inline-flex min-h-13 items-center justify-center gap-3 rounded-md bg-primary px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#172E2B] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             >
               {nav("sell")}
