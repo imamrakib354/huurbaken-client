@@ -9,6 +9,15 @@ export default function proxy(request: NextRequest) {
   const pageRoute = request.nextUrl.pathname.match(
     /^\/(?:nl|en)(\/sign-in|\/sign-up)?\/?$/
   )
+  const dashboardRoute = request.nextUrl.pathname.match(
+    /^\/(?:nl|en)(\/dashboard(?:\/.*)?)$/
+  )
+
+  if (dashboardRoute) {
+    const url = request.nextUrl.clone()
+    url.pathname = dashboardRoute[1].replace("/dashboard", "/Dashboard")
+    return NextResponse.rewrite(url, { headers: response.headers })
+  }
 
   // Keep page files in their route groups, while retaining translated URLs.
   if (pageRoute) {

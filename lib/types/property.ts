@@ -1,0 +1,42 @@
+export type PropertyType = "apartment" | "house" | "residential_building"
+
+export type RentalStatus = "fully_rented" | "partially_rented" | "vacant"
+
+export type PropertyStatus =
+  | "pending"
+  | "under_review"
+  | "contacted"
+  | "offer_made"
+  | "purchased"
+  | "rejected"
+
+export interface PropertyFormData {
+  title: string
+  propertyType: PropertyType
+  city: string
+  postalCode: string
+  propertySize: number
+  numberOfUnits: number
+  rentalStatus: RentalStatus
+  monthlyRentalIncome?: number
+  expectedPrice?: number
+  image?: string
+  description?: string
+  ownerName: string
+  ownerEmail: string
+  ownerPhone?: string
+  privacyAcknowledged: boolean
+}
+
+export interface IProperty extends PropertyFormData {
+  _id: string
+  sellerId: string | null
+  status: PropertyStatus
+  offerPrice?: number
+  purchasePrice?: number
+  purchasedAt?: string
+  publishOnHomepage: boolean
+  locale: "nl" | "en"
+  createdAt: string
+  updatedAt: string
+}
