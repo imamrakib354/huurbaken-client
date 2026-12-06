@@ -4,6 +4,15 @@
     "howItWorks": "Hoe het werkt",
     "about": "Over ons",
     "signIn": "Inloggen",
+    "signUp": "Registreren",
+    "dashboard": "Dashboard",
+    "signOut": "Uitloggen",
+    "signingOut": "Bezig met uitloggen...",
+    "signOutSuccess": "U bent uitgelogd!",
+    "signOutError": "Uitloggen is niet gelukt. Probeer het opnieuw.",
+    "checkingAccount": "Account controleren",
+    "accountMenu": "Accountmenu openen voor {name}",
+    "closeMenu": "Menu sluiten",
     "sell": "Verkoop uw vastgoed",
     "menu": "Menu openen",
     "menuTitle": "Navigatie",
@@ -79,6 +88,55 @@
     "clearCommunication": "Heldere communicatie",
     "rentedProperties": "Verhuurd vastgoed, onze focus",
     "note": "Geen account nodig. Begin met een vrijblijvende aanvraag.",
-    "imageAlt": "Wit woonhuis met een pannendak, balkon en een aangelegde tuin."
+    "imageAlt": "Wit woonhuis met een pannendak, balkon en een aangelegde tuin.",
+    "portfolio": {
+      "eyebrow": "Onze vastgoedportefeuille",
+      "title": "Elk pand heeft een verhaal.",
+      "description": "Een blik op verhuurde woningen en woongebouwen die passen bij de focus van Huurbaken.",
+      "emptyTitle": "Onze portefeuille krijgt vorm.",
+      "emptyDescription": "Er zijn nog geen vastgoedvoorbeelden gepubliceerd. Geselecteerde voorbeelden verschijnen hier.",
+      "privacyNote": "Hier worden alleen goedgekeurde openbare voorbeelden gedeeld. Vastgoedaanvragen en contactgegevens blijven privé."
+    },
+    "process": {
+      "eyebrow": "Een helder proces",
+      "title": "Verkopen, maar dan eenvoudiger.",
+      "description": "Van uw eerste aanvraag naar een gesprek over de volgende stap.",
+      "submitTitle": "Deel uw vastgoed",
+      "submitDescription": "Vertel ons over uw verhuurde vastgoed en laat uw contactgegevens achter. Een account is niet nodig.",
+      "reviewTitle": "Wij bekijken en bespreken",
+      "reviewDescription": "Huurbaken beoordeelt uw vastgoed- en huurgegevens. Als het pand bij onze focus past, kunnen wij contact opnemen om de details te bespreken.",
+      "offerTitle": "Bespreek de volgende stap",
+      "offerDescription": "Bij interesse kan Huurbaken een vrijblijvend bod doen. Een eventuele aankoop en de juridische afhandeling vinden buiten deze website plaats.",
+      "cta": "Hoe het werkt"
+    },
+    "faq": {
+      "eyebrow": "Veelgestelde vragen",
+      "title": "Uw vragen, beantwoord.",
+      "description": "Heldere antwoorden op veelgestelde vragen over de verkoop van uw verhuurde vastgoed aan Huurbaken.",
+      "tenants": {
+        "question": "Kan ik mijn vastgoed verkopen als er al huurders zijn?",
+        "answer": "Ja. Huurbaken richt zich op verhuurd residentieel vastgoed. Vermeld de bestaande huurafspraken in uw aanvraag, zodat deze bij de beoordeling kunnen worden meegenomen. U hoeft het pand niet leeg te maken voordat u het indient."
+      },
+      "account": {
+        "question": "Moet ik een account aanmaken?",
+        "answer": "Nee. U kunt als gast een vastgoedaanvraag indienen. Met een verkopersaccount kunt u aanvragen volgen die u ingelogd heeft ingediend en eventuele indicatieve biedingen van Huurbaken bekijken."
+      },
+      "binding": {
+        "question": "Is het indienen van mijn vastgoed bindend?",
+        "answer": "Nee. Een aanvraag verplicht u niet tot verkoop en Huurbaken niet tot aankoop. Een indicatief bod is vrijblijvend. Voor een aankoop zijn aparte afspraken en de juiste juridische afhandeling buiten deze website nodig."
+      },
+      "types": {
+        "question": "Welke soorten vastgoed kan ik indienen?",
+        "answer": "U kunt verhuurde appartementen, woningen en woongebouwen in Duitsland indienen. Vermeld het type vastgoed, de oppervlakte, het aantal wooneenheden en de verhuurstatus om Huurbaken een goed beeld te geven."
+      },
+      "next": {
+        "question": "Wat gebeurt er nadat ik mijn vastgoed heb ingediend?",
+        "answer": "Huurbaken beoordeelt de verstrekte informatie. Bij interesse kan het bedrijf contact opnemen voor aanvullende gegevens en om een mogelijke aankoop te bespreken. Het indienen van vastgoed biedt geen garantie op een bod."
+      },
+      "offer": {
+        "question": "Hoe wordt een mogelijke aankoopprijs bepaald?",
+        "answer": "De locatie, staat, oppervlakte, huurafspraken en aanvullende vastgoedgegevens spelen mee bij de beoordeling. Er is geen automatische waardebepaling of gegarandeerde prijs. Een eventueel bod wordt na beoordeling persoonlijk besproken."
+      }
+    }
   }
 }

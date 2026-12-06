@@ -4,6 +4,15 @@
     "howItWorks": "How it works",
     "about": "About us",
     "signIn": "Sign in",
+    "signUp": "Sign up",
+    "dashboard": "Dashboard",
+    "signOut": "Sign out",
+    "signingOut": "Signing out...",
+    "signOutSuccess": "Signed out successfully!",
+    "signOutError": "Could not sign out. Please try again.",
+    "checkingAccount": "Checking account",
+    "accountMenu": "Open account menu for {name}",
+    "closeMenu": "Close menu",
     "sell": "Sell your property",
     "menu": "Open menu",
     "menuTitle": "Navigation",
@@ -79,6 +88,55 @@
     "clearCommunication": "Clear communication",
     "rentedProperties": "Rented properties, our focus",
     "note": "No account needed. Start with a no-obligation inquiry.",
-    "imageAlt": "White residential house with a tiled roof, balcony and landscaped garden."
+    "imageAlt": "White residential house with a tiled roof, balcony and landscaped garden.",
+    "portfolio": {
+      "eyebrow": "Our property portfolio",
+      "title": "Every property has a story.",
+      "description": "A closer look at rented homes and residential buildings within Huurbaken's focus.",
+      "emptyTitle": "Our portfolio is taking shape.",
+      "emptyDescription": "No property examples have been published yet. Selected portfolio entries will appear here.",
+      "privacyNote": "Only approved public examples belong here. Property inquiries and owner contact details stay private."
+    },
+    "process": {
+      "eyebrow": "A simple process",
+      "title": "Selling made simpler.",
+      "description": "From your first inquiry to a conversation about what comes next.",
+      "submitTitle": "Share your property",
+      "submitDescription": "Tell us about your rented property and provide your contact details. No account is needed.",
+      "reviewTitle": "We review and connect",
+      "reviewDescription": "Huurbaken reviews your property and rental information. If it fits our focus, we may contact you to discuss the details.",
+      "offerTitle": "Discuss the next chapter",
+      "offerDescription": "If interested, Huurbaken may make a non-binding offer. Any agreed purchase and legal steps take place outside this website.",
+      "cta": "How it works"
+    },
+    "faq": {
+      "eyebrow": "Frequently asked questions",
+      "title": "Your questions, answered.",
+      "description": "Clear answers to common questions about selling your rented property to Huurbaken.",
+      "tenants": {
+        "question": "Can I sell my property if it already has tenants?",
+        "answer": "Yes. Huurbaken focuses on rented residential properties. Share the existing rental arrangements in your inquiry so they can be considered during the review. You do not need to make the property vacant before submitting it."
+      },
+      "account": {
+        "question": "Do I need to create an account?",
+        "answer": "No. You can submit a property inquiry as a guest. A seller account lets you track submissions made while signed in and view any indicative offers from Huurbaken."
+      },
+      "binding": {
+        "question": "Is submitting my property binding?",
+        "answer": "No. Submitting an inquiry does not commit you to selling or Huurbaken to buying. Any indicative offer is non-binding, and a purchase requires separate agreement and the appropriate legal process outside this website."
+      },
+      "types": {
+        "question": "What types of properties can I submit?",
+        "answer": "You can submit rented apartments, houses and residential buildings in Germany. Include the property type, size, number of residential units and rental status to help Huurbaken understand your property."
+      },
+      "next": {
+        "question": "What happens after I submit my property?",
+        "answer": "Huurbaken reviews the information you provide. If the property is of interest, the company may contact you for further details and discuss a potential purchase offer. Submitting a property does not guarantee an offer."
+      },
+      "offer": {
+        "question": "How is a potential purchase price determined?",
+        "answer": "Location, condition, size, rental arrangements and supporting property information help inform the assessment. There is no automatic valuation or guaranteed price. Any potential offer is discussed individually after review."
+      }
+    }
   }
 }

@@ -6,12 +6,14 @@ const handleLocale = createMiddleware(routing)
 
 export default function proxy(request: NextRequest) {
   const response = handleLocale(request)
-  const authRoute = request.nextUrl.pathname.match(/^\/(nl|en)\/(sign-in|sign-up)\/?$/)
+  const pageRoute = request.nextUrl.pathname.match(
+    /^\/(?:nl|en)(\/sign-in|\/sign-up)?\/?$/
+  )
 
-  // Keep auth files in app/(auth), while retaining translated URLs.
-  if (authRoute) {
+  // Keep page files in their route groups, while retaining translated URLs.
+  if (pageRoute) {
     const url = request.nextUrl.clone()
-    url.pathname = `/${authRoute[2]}`
+    url.pathname = pageRoute[1] || "/"
     return NextResponse.rewrite(url, { headers: response.headers })
   }
 
