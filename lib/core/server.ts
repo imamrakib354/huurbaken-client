@@ -1,9 +1,10 @@
 import "server-only"
 
 import { headers } from "next/headers"
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 
 export async function getToken() {
+  const auth = await getAuth()
   const { token } = await auth.api.getToken({ headers: await headers() })
   if (!token) throw new Error("Could not obtain an authentication token.")
   return token

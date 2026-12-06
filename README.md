@@ -199,15 +199,39 @@ If database-backed endpoints return HTTP 500, inspect the backend's Vercel
 runtime logs, environment settings, and database initialization. Its actual
 serverless entrypoint must await initialization before database routes run.
 
+### Intermittent authentication errors on Vercel
+
+`FAILED_TO_GET_SESSION` with `MongoTopologyClosedError: Topology is closed`
+means the frontend authentication database connection failed; it is not caused
+by the `/nl` or `/en` language prefix.
+
+- `lib/mongodb.ts` shares one connection-initialization promise and pool per
+  warm instance in development and production. Authentication waits for
+  `client.connect()` before using the database.
+- Failed initialization or a closed topology invalidates that connection.
+  A later request creates a new client; `getAuth()` rebuilds the adapter against
+  the recovered client. Healthy clients are not closed after requests.
+- The pool starts with zero required idle connections, at most ten pooled
+  connections per server, a 60-second idle timeout, and 10-second connection and
+  server-selection timeouts. These limits are per instance, not per deployment;
+  check Atlas connection metrics as traffic and instance counts increase.
+- Check the frontend's production `MONGODB_URI`, Atlas network access, cluster
+  availability, and the first connection error in Vercel logs. Application
+  recovery cannot fix invalid credentials, blocked networking, or an outage.
+- After deploying this frontend change, test fresh seller/admin logins, direct
+  dashboard reloads in both languages, profile access, and the 30-second refresh.
+  A successful build or a single successful login does not verify production
+  connection recovery.
+
 ## Seller offer-response integration
 
 **Integration status:** the frontend dialog, server action, translations, and
 administrator response display are implemented. The separate backend now has
 the offer-response endpoint and versioned negotiation fields in its local source.
 Both applications must be deployed with the contract below; authenticated
-end-to-end response persistence has not yet been verified. The latest production
-check still returned HTTP 500 from `/api/v1/properties/recent`, while the local
-backend returned HTTP 200.
+end-to-end response persistence has not yet been verified. The production public
+`/api/v1/properties/recent` endpoint returned HTTP 200 during the latest check;
+this does not verify the frontend's separate authentication database connection.
 
 Existing offers remain viewable, but response controls are disabled when pending
 response metadata or a positive offer version is missing. Reissue a legacy offer
@@ -301,9 +325,14 @@ status dialog; no chat service, payment flow, or new page is required.
 
 ```bash
 npm run lint
+npm run test:auth
 npm run typecheck
 npm run build
 ```
+
+`test:auth` checks connection sharing, initialization failures, topology closure,
+adapter replacement, and concurrent auth requests using a mocked driver. It
+does not access or modify a database.
 
 For a production build locally:
 

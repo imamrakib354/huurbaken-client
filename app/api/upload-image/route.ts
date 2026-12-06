@@ -1,9 +1,12 @@
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
+
+export const runtime = "nodejs"
 
 const acceptedImageTypes = ["image/jpeg", "image/png", "image/webp"]
 const maximumFileSize = 4 * 1024 * 1024
 
 export async function POST(request: Request) {
+  const auth = await getAuth()
   const session = await auth.api.getSession({
     headers: request.headers,
     query: { disableCookieCache: true },

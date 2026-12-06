@@ -4,11 +4,11 @@ import {
   jwtClient,
 } from "better-auth/client/plugins"
 
-import type { auth } from "@/lib/auth"
+import type { Auth } from "@/lib/auth"
 
 export const authClient = createAuthClient({
   plugins: [
-    inferAdditionalFields<typeof auth>(),
+    inferAdditionalFields<Auth>(),
     jwtClient(),
   ],
 })

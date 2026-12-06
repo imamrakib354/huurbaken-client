@@ -5,7 +5,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { getLocale } from "next-intl/server"
 
-import { auth } from "@/lib/auth"
+import { getAuth } from "@/lib/auth"
 
 export type DashboardUser = {
   name: string
@@ -15,6 +15,7 @@ export type DashboardUser = {
 }
 
 export const requireUser = cache(async () => {
+  const auth = await getAuth()
   const session = await auth.api.getSession({
     headers: await headers(),
     query: { disableCookieCache: true },
