@@ -1,4 +1,4 @@
-export type PropertyType = "apartment" | "house" | "residential_building" | "portfolio"
+export type PropertyType = "apartment" | "house" | "residential_building"
 
 export type RentalStatus = "fully_rented" | "partially_rented" | "vacant"
 
@@ -9,6 +9,20 @@ export type PropertyStatus =
   | "offer_made"
   | "purchased"
   | "rejected"
+
+export interface PropertyStatusUpdate {
+  status: PropertyStatus
+  offerPrice?: number
+  purchasePrice?: number
+  publishOnHomepage?: boolean
+}
+
+export type OfferResponseState = "pending" | "accepted" | "rejected" | "countered"
+export type OfferResponseAction = "accept" | "reject" | "counter"
+
+export type OfferResponseRequest =
+  | { action: "accept" | "reject"; offerVersion: number }
+  | { action: "counter"; offerVersion: number; counterOfferPrice: number }
 
 export interface PropertyFormData {
   title: string
@@ -34,6 +48,11 @@ export interface IProperty extends PropertyFormData {
   sellerId: string | null
   status: PropertyStatus
   offerPrice: number | null
+  // Optional while older backend records do not yet include offer-response metadata.
+  offerResponse?: OfferResponseState | null
+  counterOfferPrice?: number | null
+  offerVersion?: number
+  offerRespondedAt?: string | null
   purchasePrice: number | null
   purchasedAt: string | null
   publishOnHomepage: boolean

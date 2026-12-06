@@ -158,7 +158,6 @@ export default function PropertyForm({
                   <NativeSelectOption value="apartment">{t("apartment")}</NativeSelectOption>
                   <NativeSelectOption value="house">{t("house")}</NativeSelectOption>
                   <NativeSelectOption value="residential_building">{t("building")}</NativeSelectOption>
-                  <NativeSelectOption value="portfolio">{t("portfolio")}</NativeSelectOption>
                 </NativeSelect>
               </div>
               <div className="space-y-2">

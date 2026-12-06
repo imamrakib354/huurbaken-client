@@ -13,7 +13,7 @@ import PropertiesTable from "./properties-table"
 
 const initialFilters = { search: "", type: "", status: "", city: "", page: 1 }
 const pageSize = 5
-const propertyTypes: PropertyType[] = ["apartment", "house", "residential_building", "portfolio"]
+const propertyTypes: PropertyType[] = ["apartment", "house", "residential_building"]
 
 export default function PropertiesList({ properties }: { properties: IProperty[] }) {
   const t = useTranslations("Admin")

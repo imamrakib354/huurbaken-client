@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { authFetch } from "@/lib/core/server"
 import { fromPropertyApi, toPropertyApi, type ApiProperty } from "@/lib/core/property"
 import { requireRole } from "@/lib/current-user"
-import type { IProperty, IRecentProperty, PropertyFormData } from "@/lib/types/property"
+import type { IProperty, IRecentProperty, OfferResponseRequest, PropertyFormData } from "@/lib/types/property"
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ||
@@ -106,4 +106,55 @@ export async function deleteProperty(id: string) {
   revalidatePath("/Dashboard/admin")
   revalidatePath("/Dashboard/admin/properties")
   return { success: true } as const
+}
+
+export async function respondToOffer(id: string, reply: OfferResponseRequest) {
+  await requireRole("seller")
+  if (
+    !/^[a-f0-9]{24}$/i.test(id) || !reply ||
+    !["accept", "reject", "counter"].includes(reply.action) ||
+    !Number.isInteger(reply.offerVersion) || reply.offerVersion < 1
+  ) {
+    return { success: false, error: "invalidResponse" } as const
+  }
+  if (
+    reply.action === "counter" &&
+    (!Number.isFinite(reply.counterOfferPrice) || reply.counterOfferPrice <= 0)
+  ) {
+    return { success: false, error: "invalidCounteroffer" } as const
+  }
+
+  const response = await authFetch(`${PROPERTIES_API}/${id}/offer-response`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: reply.action,
+      offerVersion: reply.offerVersion,
+      ...(reply.action === "counter" ? { counterOfferPrice: reply.counterOfferPrice } : {}),
+    }),
+  })
+  if (!response.ok) {
+    if (response.status === 400) return { success: false, error: "invalidResponse" } as const
+    if (response.status === 401 || response.status === 403) return { success: false, error: "notAllowed" } as const
+    if (response.status === 404 || response.status === 501) return { success: false, error: "unavailable" } as const
+    if (response.status === 409) return { success: false, error: "conflict" } as const
+    return { success: false, error: "saveError" } as const
+  }
+
+  const result = (await response.json()) as { data?: ApiProperty }
+  const expectedResponse = { accept: "accepted", reject: "rejected", counter: "countered" } as const
+  if (
+    !result.data || result.data._id !== id ||
+    result.data.offerResponse !== expectedResponse[reply.action] ||
+    result.data.offerVersion !== reply.offerVersion ||
+    (reply.action === "counter" && result.data.counterOfferPrice !== reply.counterOfferPrice)
+  ) {
+    return { success: false, error: "saveError" } as const
+  }
+
+  revalidatePath("/Dashboard/seller")
+  revalidatePath(`/Dashboard/seller/properties/${id}`)
+  revalidatePath("/Dashboard/admin")
+  revalidatePath("/Dashboard/admin/properties")
+  return { success: true, property: fromPropertyApi(result.data) } as const
 }

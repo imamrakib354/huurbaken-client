@@ -23,6 +23,7 @@ import { requireRole } from "@/lib/current-user"
 import type { IProperty, PropertyStatus } from "@/lib/types/property"
 import OverviewRefresh from "./_components/overview-refresh"
 import PropertyActions from "./_components/property-actions"
+import OfferResponseDialog from "./_components/offer-response-dialog"
 
 const statusColors: Record<PropertyStatus, string> = {
   pending: "bg-amber-50 text-amber-800",
@@ -167,9 +168,9 @@ export default async function SellerDashboardPage() {
                         : "—"}
                     </TableCell>
                     <TableCell>
-                      <span className={`inline-flex min-w-28 justify-center rounded-full px-3 py-1 text-[11px] font-medium ${statusColors[property.status]}`}>
+                      {property.status === "offer_made" ? <OfferResponseDialog property={property} /> : <span className={`inline-flex min-w-28 justify-center rounded-full px-3 py-1 text-[11px] font-medium ${statusColors[property.status]}`}>
                         {t(`statuses.${property.status}`)}
-                      </span>
+                      </span>}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {format.dateTime(new Date(property.createdAt), {

@@ -6,7 +6,8 @@ import { useFormatter, useTranslations } from "next-intl"
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { IProperty } from "@/lib/types/property"
-import { PropertyStatusBadge } from "./admin-ui"
+import PropertyStatusDialog from "./property-status-dialog"
+import OfferResponseSummary from "@/components/shared/OfferResponseSummary"
 
 export default function PropertiesTable({ properties, compact = false }: { properties: IProperty[]; compact?: boolean }) {
   const t = useTranslations("Admin")
@@ -59,7 +60,12 @@ export default function PropertiesTable({ properties, compact = false }: { prope
             <TableCell><span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5 shrink-0 text-primary" aria-hidden="true" />{property.city}</span></TableCell>
             {!compact && <TableCell>{format.number(property.numberOfUnits)}</TableCell>}
             <TableCell>{typeof property.expectedPrice === "number" ? format.number(property.expectedPrice, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }) : "—"}</TableCell>
-            <TableCell><PropertyStatusBadge status={property.status} /></TableCell>
+            <TableCell>
+              <div className="space-y-2">
+                <PropertyStatusDialog property={property} />
+                <OfferResponseSummary property={property} compact />
+              </div>
+            </TableCell>
             <TableCell className="text-muted-foreground">
               {format.dateTime(new Date(property.createdAt), { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Berlin" })}
             </TableCell>

@@ -9,6 +9,8 @@ import { requireRole } from "@/lib/current-user"
 import type { IProperty, PropertyStatus } from "@/lib/types/property"
 import OverviewRefresh from "../../_components/overview-refresh"
 import PropertyActions from "../../_components/property-actions"
+import OfferResponseDialog from "../../_components/offer-response-dialog"
+import OfferResponseSummary from "@/components/shared/OfferResponseSummary"
 
 const statusColors: Record<PropertyStatus, string> = {
   pending: "bg-amber-100 text-amber-800",
@@ -92,7 +94,7 @@ export default async function PropertyDetailsPage({ params }: { params: Promise<
           )}
         </div>
         <section aria-labelledby="property-summary-heading" className="flex flex-col justify-center rounded-xl bg-accent/25 p-6 sm:p-8">
-          <span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusColors[property.status]}`}>{labels(`statuses.${property.status}`)}</span>
+          {property.status === "offer_made" ? <OfferResponseDialog property={property} /> : <span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${statusColors[property.status]}`}>{labels(`statuses.${property.status}`)}</span>}
           <h2 id="property-summary-heading" className="mt-4 font-heading text-2xl font-semibold break-words text-primary sm:text-3xl">{property.title}</h2>
           <ul className="mt-6 space-y-4 text-sm text-primary">
             <li className="flex items-center gap-3"><MapPin className="size-5 shrink-0" aria-hidden="true" />{property.city}</li>
@@ -113,6 +115,7 @@ export default async function PropertyDetailsPage({ params }: { params: Promise<
               </div>
             ))}
           </dl>
+          {property.offerResponse && <div className="mt-4"><OfferResponseSummary property={property} /></div>}
         </section>
         <div className="space-y-5">
           <section className="rounded-xl border border-border bg-white p-5 sm:p-6" aria-labelledby="owner-info-heading">

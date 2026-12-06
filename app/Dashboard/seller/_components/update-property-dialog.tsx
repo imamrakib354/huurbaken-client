@@ -100,7 +100,6 @@ export default function UpdatePropertyDialog({ property, iconOnly = false }: { p
                 <NativeSelectOption value="apartment">{fields("apartment")}</NativeSelectOption>
                 <NativeSelectOption value="house">{fields("house")}</NativeSelectOption>
                 <NativeSelectOption value="residential_building">{fields("building")}</NativeSelectOption>
-                <NativeSelectOption value="portfolio">{fields("portfolio")}</NativeSelectOption>
               </NativeSelect>
             </div>
             <div className="space-y-1.5">
