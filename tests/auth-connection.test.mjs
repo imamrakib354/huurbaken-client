@@ -3,6 +3,10 @@ import { EventEmitter } from "node:events"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import vm from "node:vm"
+import { betterAuth } from "better-auth"
+import { memoryAdapter } from "better-auth/adapters/memory"
+import { jwt } from "better-auth/plugins"
+import { createLocalJWKSet, jwtVerify } from "jose"
 import ts from "typescript"
 
 // Exercise the real connection/auth modules with simulated driver failures.
@@ -17,8 +21,12 @@ function harness({ connections = [], contexts = [] } = {}) {
   const clients = []
   const authInstances = []
   const logs = []
-  const env = { MONGODB_URI: "mongodb://fictional.invalid/test" }
+  const env = {
+    MONGODB_URI: "mongodb://fictional.invalid/test",
+    BETTER_AUTH_URL: "http://localhost:3000",
+  }
   const context = vm.createContext({
+    URL,
     process: { env },
     console: {
       warn: (...args) => logs.push(args),
@@ -236,4 +244,129 @@ test("auth GET/POST handlers await readiness and do not replay failed mutations"
   })
   await assert.rejects(broken.POST(postRequest), error => error === failure)
   assert.equal(attempts, 1)
+})
+
+const primary = "https://huurbakenimam.vercel.app"
+const origins = [
+  "http://localhost:3000",
+  "https://huurbaken-client.vercel.app",
+  primary,
+]
+
+test("auth URLs are allowlisted and JWT issuer/audience stay on the primary origin", async () => {
+  const h = harness()
+  h.env.BETTER_AUTH_URL = `${primary}/`
+  h.env.BETTER_AUTH_TRUSTED_ORIGINS = ` ${origins.join(" , ")}, `
+  const { options } = await h.load("lib/auth.ts").getAuth()
+  assert.equal(options.baseURL.fallback, primary)
+  assert.deepEqual(
+    [...options.baseURL.allowedHosts].sort(),
+    origins.map(origin => new URL(origin).host).sort()
+  )
+  assert.equal(options.plugins[0].jwt.issuer, primary)
+  assert.equal(options.plugins[0].jwt.audience, primary)
+})
+
+test("missing or unsafe auth origins are rejected", async () => {
+  const invalid = [
+    "not-a-url",
+    "ftp://example.invalid",
+    "http://example.invalid",
+    "https://*.vercel.app",
+    "https://example.invalid/path",
+    "https://user:pass@example.invalid",
+    "https://example.invalid?x=1",
+  ]
+  const cases = [
+    ["BETTER_AUTH_URL", undefined],
+    ...invalid.flatMap(value => [
+      ["BETTER_AUTH_URL", value],
+      ["BETTER_AUTH_TRUSTED_ORIGINS", value],
+    ]),
+  ]
+  for (const [name, value] of cases) {
+    const h = harness()
+    h.env[name] = value
+    await assert.rejects(h.load("lib/auth.ts").getAuth(), new RegExp(name), `${name}=${value}`)
+    assert.equal(h.authInstances.length, 0)
+  }
+})
+
+// Real Better Auth with an in-memory database; no network or MongoDB access.
+test("sessions and OAuth follow each domain while JWTs verify against the primary", async t => {
+  const trusted = origins.join(",")
+  const previous = process.env.BETTER_AUTH_TRUSTED_ORIGINS
+  process.env.BETTER_AUTH_TRUSTED_ORIGINS = trusted
+  t.after(() => {
+    if (previous === undefined) delete process.env.BETTER_AUTH_TRUSTED_ORIGINS
+    else process.env.BETTER_AUTH_TRUSTED_ORIGINS = previous
+  })
+
+  const h = harness()
+  Object.assign(h.env, {
+    BETTER_AUTH_URL: primary,
+    BETTER_AUTH_TRUSTED_ORIGINS: trusted,
+    GOOGLE_CLIENT_ID: "fictional-id",
+    GOOGLE_CLIENT_SECRET: "fictional-secret",
+  })
+  const database = { user: [], session: [], account: [], verification: [], jwks: [] }
+  const { getAuth } = h.load("lib/auth.ts", {
+    "better-auth": {
+      betterAuth: options => betterAuth({ ...options, secret: "fictional-test-secret-0123456789abcdef" }),
+    },
+    "better-auth/plugins": { jwt },
+    "@better-auth/mongo-adapter": { mongodbAdapter: () => memoryAdapter(database) },
+  })
+  const auth = await getAuth()
+  const call = (origin, path, { body, headers } = {}) =>
+    auth.handler(new Request(`${origin}/api/auth${path}`, {
+      method: body ? "POST" : "GET",
+      headers: {
+        host: new URL(origin).host,
+        origin,
+        ...(body && { "content-type": "application/json" }),
+        ...headers,
+      },
+      body: body && JSON.stringify(body),
+    }))
+
+  for (const [index, origin] of origins.entries()) {
+    const signUp = await call(origin, "/sign-up/email", {
+      body: { name: "Fictional", email: `user${index}@example.invalid`, password: "fictional-password" },
+    })
+    assert.equal(signUp.status, 200, origin)
+    const setCookie = signUp.headers.get("set-cookie")
+    assert.doesNotMatch(setCookie, /domain=/i)
+    const cookie = setCookie.split(";")[0]
+    const { user } = await signUp.json()
+
+    const viaHttp = await (await call(origin, "/token", { headers: { cookie } })).json()
+    const viaServer = await auth.api.getToken({
+      headers: new Headers({ host: new URL(origin).host, cookie }),
+    })
+    const jwks = await (await call(primary, "/jwks")).json()
+    for (const { token } of [viaHttp, viaServer]) {
+      const { payload } = await jwtVerify(token, createLocalJWKSet(jwks), {
+        issuer: primary,
+        audience: primary,
+        requiredClaims: ["sub", "exp"],
+      })
+      assert.equal(payload.sub, user.id)
+      assert.equal(payload.id, user.id)
+      assert.equal(payload.email, user.email)
+      assert.equal(payload.role, "seller")
+    }
+
+    const social = await call(origin, "/sign-in/social", {
+      body: { provider: "google", callbackURL: "/en" },
+    })
+    const { url } = await social.json()
+    assert.equal(new URL(url).searchParams.get("redirect_uri"), `${origin}/api/auth/callback/google`)
+  }
+
+  const foreign = await call(primary, "/sign-in/email", {
+    body: { email: "user0@example.invalid", password: "fictional-password" },
+    headers: { origin: "https://attacker.invalid", cookie: "x=1" },
+  })
+  assert.equal(foreign.status, 403)
 })

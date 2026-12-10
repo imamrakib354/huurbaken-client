@@ -6,9 +6,48 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { jwt } from "better-auth/plugins"
 import { getMongoClient } from "@/lib/mongodb"
 
+function parseOrigin(value: string, name: string) {
+  const url = URL.canParse(value) ? new URL(value) : undefined
+  const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(
+    url?.hostname ?? ""
+  )
+
+  if (
+    !url ||
+    !(url.protocol === "https:" || (url.protocol === "http:" && isLocal)) ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash ||
+    value.includes("*")
+  ) {
+    throw new Error(
+      `${name} must contain only HTTPS origins (HTTP is allowed for localhost), without paths or wildcards.`
+    )
+  }
+
+  return url
+}
+
 function createAuth(client: MongoClient) {
+  const primary = parseOrigin(
+    process.env.BETTER_AUTH_URL?.trim() ?? "",
+    "BETTER_AUTH_URL"
+  )
+  const authOrigin = primary.origin
+  const trustedHosts = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean)
+    .map(value => parseOrigin(value, "BETTER_AUTH_TRUSTED_ORIGINS").host)
+
   return betterAuth({
-    baseURL: process.env.BETTER_AUTH_URL,
+    // Auth URLs follow the request's domain; other hosts get the primary URL.
+    baseURL: {
+      allowedHosts: [...new Set([primary.host, ...trustedHosts])],
+      fallback: authOrigin,
+    },
 
     emailAndPassword: {
       enabled: true,
@@ -42,6 +81,9 @@ function createAuth(client: MongoClient) {
     plugins: [
       jwt({
         jwt: {
+          // Fixed for every domain: the backend verifies against one origin.
+          issuer: authOrigin,
+          audience: authOrigin,
           definePayload: ({ user }) => ({
             id: user.id,
             email: user.email,
