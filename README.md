@@ -15,9 +15,10 @@ spacing, and straightforward communication.
 
 | Resource | Link |
 | --- | --- |
-| Live HTTPS website | [huurbaken-client.vercel.app](https://huurbaken-client.vercel.app) |
-| English website | [Open English version](https://huurbaken-client.vercel.app/en) |
-| Dutch website | [Open Dutch version](https://huurbaken-client.vercel.app/nl) |
+| Live HTTPS website | [huurbakenimam.vercel.app](https://huurbakenimam.vercel.app) |
+| English website | [Open English version](https://huurbakenimam.vercel.app/en) |
+| Dutch website | [Open Dutch version](https://huurbakenimam.vercel.app/nl) |
+| Alternate domain | [huurbaken-client.vercel.app](https://huurbaken-client.vercel.app) (same deployment) |
 | GitHub repository | [imamrakib354/huurbaken-client](https://github.com/imamrakib354/huurbaken-client) |
 | Backend API | [huurbaken-server.vercel.app](https://huurbaken-server.vercel.app) |
 | Brand assets ZIP | [Download the submission package](huurbaken-brand-assets.zip) |
@@ -25,6 +26,17 @@ spacing, and straightforward communication.
 
 > This is a demonstration project. Use fictional property and contact information
 > only. Submitting a property does not create a purchase agreement.
+
+## Preview
+
+![Huurbaken homepage](public/images/preview/desktop/home.webp)
+
+| Seller dashboard | Administrator dashboard |
+| --- | --- |
+| ![Seller dashboard](public/images/preview/desktop/seller-dashboard.webp) | ![Administrator dashboard](public/images/preview/desktop/admin-dashboard.webp) |
+
+More desktop and mobile screenshots are in
+[`public/images/preview/`](public/images/preview/).
 
 ## Experience
 
@@ -136,6 +148,7 @@ Create an untracked `.env` file with your own values:
 
 ```dotenv
 BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_TRUSTED_ORIGINS=http://localhost:3000
 BETTER_AUTH_SECRET=replace-with-a-strong-private-secret
 MONGODB_URI=replace-with-your-mongodb-connection-string
 NEXT_PUBLIC_API_BASE_URL=http://localhost:5000
@@ -168,9 +181,18 @@ redeploy after saving changes.
 
 | Project | Variable | Production value |
 | --- | --- | --- |
-| Frontend | `BETTER_AUTH_URL` | `https://huurbaken-client.vercel.app` |
+| Frontend | `BETTER_AUTH_URL` | `https://huurbakenimam.vercel.app` |
+| Frontend | `BETTER_AUTH_TRUSTED_ORIGINS` | `https://huurbakenimam.vercel.app,https://huurbaken-client.vercel.app` |
 | Frontend | `NEXT_PUBLIC_API_BASE_URL` | `https://huurbaken-server.vercel.app` |
-| Backend | `BETTER_AUTH_URL` | `https://huurbaken-client.vercel.app` |
+| Backend | `BETTER_AUTH_URL` | `https://huurbakenimam.vercel.app` |
+
+### Multiple domains
+
+The site is served from `huurbakenimam.vercel.app` and `huurbaken-client.vercel.app`.
+Sign-in works on every origin listed in `BETTER_AUTH_TRUSTED_ORIGINS` (exact HTTPS
+origins, comma-separated; `http://localhost:3000` is allowed for development).
+JWT issuer and audience always use the primary `BETTER_AUTH_URL`, so the backend
+verifies tokens against one origin whichever domain the visitor used.
 
 Both projects also need their private MongoDB configuration. The frontend needs
 its authentication secret, image-hosting key, and optional OAuth credentials.
