@@ -10,7 +10,7 @@ interface softer than a stark white canvas. The house mark connects the name
 directly to residential property.
 
 This handoff matches the identity used by the demonstration website:
-[huurbaken-client.vercel.app](https://huurbaken-client.vercel.app).
+[huurbakenimam.vercel.app](https://huurbakenimam.vercel.app).
 
 ## Supplied files
 
@@ -122,7 +122,7 @@ Place the files at those URLs, or adjust the paths to their actual locations.
 
 ## Submission and handoff
 
-- Live HTTPS link: https://huurbaken-client.vercel.app
+- Live HTTPS link: https://huurbakenimam.vercel.app
 - Git repository: https://github.com/imamrakib354/huurbaken-client
 - Email attachment: `huurbaken-brand-assets.zip`
 
